@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Signal {
+  id          String   @id @default(cuid())
+  symbol      String
+  timeframe   String
+  side        String
+  confidence  Float
+  entryPrice  Float
+  stopLoss    Float?
+  takeProfit  Float?
+  status      String   @default("PENDING")
+  result      String?
+  pnl         Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  closedAt    DateTime?
+  heartbeatId String?
+  predictions Prediction[]
+  aiReviews   AiReview[]
+}
+
+model TvHeartbeat {
+  id          String   @id @default(cuid())
+  symbol      String
+  timeframe   String
+  price       Float
+  longScore   Int
+  shortScore  Int
+  minScore    Int
+  bias        String
+  htf         String
+  btc         String
+  adx         Float
+  rsi         Float
+  emaBull     Int
+  emaBear     Int
+  inKillZone  Int
+  kzLabel     String
+  nearHigh    Int
+  nearLow     Int
+  pdh         Float
+  pdl         Float
+  atr         Float
+  volReg      Int
+  chochUp     Int
+  chochDn     Int
+  bosUp       Int
+  bosDn       Int
+  mcUp        Float
+  mcLo        Float
+  mcMid       Float
+  mcPos       String
+  sigFired    Int
+  sigSide     String
+  sigType     String
+  createdAt   DateTime @default(now())
+}
+
+model Structure {
+  id          String   @id @default(cuid())
+  timeframe   String
+  type        String
+  level       Float
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ChochState {
+  id          String   @id @default(cuid())
+  timeframe   String
+  direction   String
+  confirmed   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Prediction {
+  id          String   @id @default(cuid())
+  method      String
+  direction   String
+  confidence  Float
+  weight      Float
+  createdAt   DateTime @default(now())
+  signalId    String
+  signal      Signal   @relation(fields: [signalId], references: [id])
+}
+
+model AiReview {
+  id          String   @id @default(cuid())
+  verdict     String
+  confidence  Float
+  reasoning   String
+  riskLevel   String
+  createdAt   DateTime @default(now())
+  signalId    String
+  signal      Signal   @relation(fields: [signalId], references: [id])
+}
+
+model Settings {
+  id              String   @id @default(cuid())
+  tradeMode       String   @default("15M")
+  webhookUrl      String   @default("http://localhost:3000/api/webhook")
+  riskPerTrade    Float    @default(1.0)
+  maxDailyLoss    Float    @default(3.0)
+  minConfidence   Float    @default(65.0)
+  autoTrade       Boolean  @default(false)
+  discordWebhook  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model HealthCheck {
+  id          String   @id @default(cuid())
+  checkName   String
+  status      String
+  message     String?
+  createdAt   DateTime @default(now())
+}
+
+model LearningLog {
+  id          String   @id @default(cuid())
+  type        String
+  accuracy    Float?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model ManualTrade {
+  id          String   @id @default(cuid())
+  symbol      String
+  side        String
+  entryPrice  Float
+  stopLoss    Float
+  takeProfit  Float
+  quantity    Float
+  status      String   @default("OPEN")
+  pnl         Float?
+  createdAt   DateTime @default(now())
+  closedAt    DateTime?
+}
+
+model AlertLog {
+  id          String   @id @default(cuid())
+  type        String
+  message     String
+  channel     String
+  sent        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
