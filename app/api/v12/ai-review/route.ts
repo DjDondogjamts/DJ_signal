@@ -8,10 +8,17 @@ export async function GET(request: Request) {
   const signalId = searchParams.get('signalId')
   if (!signalId) return NextResponse.json({ error: 'signalId required' }, { status: 400 })
 
-  const signal = await prisma.signal.findUnique({ where: { id: signalId }, include: { heartbeat: true } })
-  if (!signal || !signal.heartbeat) return NextResponse.json({ error: 'Signal not found' }, { status: 404 })
+  const signal = await prisma.signal.findUnique({ where: { id: signalId } })
+  if (!signal) return NextResponse.json({ error: 'Signal not found' }, { status: 404 })
 
-  const h = signal.heartbeat
+  // Fetch heartbeat separately using heartbeatId
+  const heartbeat = signal.heartbeatId 
+    ? await prisma.tvHeartbeat.findUnique({ where: { id: signal.heartbeatId } })
+    : null
+
+  if (!heartbeat) return NextResponse.json({ error: 'Heartbeat not found' }, { status: 404 })
+
+  const h = heartbeat
   const state = {
     symbol: h.symbol, timeframe: h.timeframe, price: h.price, longScore: h.longScore, shortScore: h.shortScore,
     minScore: h.minScore, bias: h.bias, htf: h.htf, btc: h.btc, adx: h.adx, rsi: h.rsi,
